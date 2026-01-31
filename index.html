@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>🎵 10 만들기 (반디셈) 🎵</title>
+
+<style>
+  :root{
+    --bg1:#fdeff5;
+    --bg2:#f7e6ff;
+    --card:#ffffff;
+    --ink:#3b2b33;
+    --muted:#8b7f87;
+
+    --shadow:0 12px 26px rgba(0,0,0,.10);
+    --radius:26px;
+
+    --green:#10a05a;
+    --yellow:#d9a400;
+    --blue:#2b6cff;
+
+    --dotRed:#ff4c4c;
+    --dotBlue:#4b6cff;
+  }
+
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    font-family:"맑은 고딕", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: radial-gradient(1200px 700px at 20% 0%, var(--bg2), var(--bg1));
+    color:var(--ink);
+    text-align:center;
+  }
+
+  .wrap{
+    width:min(780px, 96vw);
+    margin:18px auto 30px;
+    padding:8px 0 22px;
+  }
+
+  .controls{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin: 10px 0 14px;
+  }
+
+  .btn{
+    border:0;
+    background:#fff;
+    padding: 14px 18px;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    font-size: 20px;
+    font-weight: 900;
+    cursor:pointer;
+    min-width: 140px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active{ transform: scale(.99); }
+
+  .card{
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 16px 20px;
+    position:relative;
+    overflow: visible;
+    min-height: 520px; /* 세로에서 잘림 방지 */
+  }
+  .card.withBg{
+    background-image:url('start_bg.jpg');
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    overflow:hidden;
+  }
+  .card.withBg::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(255,255,255,.74);
+    pointer-events:none;
+  }
+  .card.withBg > *{
+    position:relative;
+  }
+
+
+  /* ✅ 오른쪽 아래 반디셈 로고(글씨) */
+  .logo{
+    position:absolute;
+    right:14px;
+    bottom:12px;
+    font-weight:900;
+    font-size: 22px;
+    letter-spacing:-0.5px;
+    color:#ffffff;
+    background:#2fa24a;
+    border:4px solid #176b30;
+    border-radius:18px;
+    padding:10px 16px;
+    box-shadow: 0 10px 22px rgba(0,0,0,.18);
+    opacity:1;
+    user-select:none;
+    pointer-events:none;
+  }
+
+  .panel{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height: 430px;
+    gap: 18px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .30s ease, transform .30s ease;
+  }
+  .panel.show{ opacity:1; transform: translateY(0); }
+
+  /* 가사 */
+  #textBlock{
+    font-weight: 1000;
+    letter-spacing: -0.6px;
+    line-height: 1.15;
+    white-space: pre-line;
+    font-size: clamp(30px, 7.2vw, 56px);
+    padding: 0 6px;
+  }
+
+  /* 표(세로열 색) */
+  .gridWrap{
+    display:flex;
+    flex-direction:column;
+    gap: 16px;
+    padding-top: 6px;
+  }
+  .gridRow{
+    font-size: clamp(28px, 7vw, 52px);
+    font-weight: 1000;
+    letter-spacing: -0.4px;
+    line-height: 1.05;
+    display:flex;
+    justify-content:center;
+    gap: clamp(10px, 2.6vw, 18px);
+    text-shadow: 0 2px 0 rgba(0,0,0,.06);
+  }
+  .gridRow span{
+    min-width: 70px;
+    display:inline-block;
+  }
+  .colG{ color: var(--green); }
+  .colY{ color: var(--yellow); }
+  .colB{ color: var(--blue); }
+  .col10{ color: var(--ink); opacity:.9; }
+
+  /* 수식(색: a=빨강, b=파랑) */
+  #equation{
+    font-weight:900;
+    font-size:clamp(44px, 11vw, 88px);
+    margin:6px 0 4px;
+    line-height:1.05;
+    letter-spacing:-0.8px;
+    transform:translateY(-10px);
+  }
+  #equation span{font-weight:900;}
+  #equation .ten{color:#222;}
+  #equation .a{color:#e53935;}
+  #equation .b{color:#1e88e5;}
+
+  #equation .ten{ color: var(--ink); }
+  #equation .a{ color: var(--dotRed); }
+  #equation .b{ color: var(--dotBlue); }
+
+  /* 도트(위5 아래5) */
+  #dotArea{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap: 14px;
+    transform-origin: center top;
+    will-change: transform;
+  
+    margin-top:0;
+  }
+  .dotRow{
+    display:flex;
+    gap: clamp(10px, 3.2vw, 20px);
+    justify-content:center;
+  }
+  .dot{
+    width: clamp(48px, 10.8vw, 68px);
+    height: clamp(48px, 10.8vw, 68px);
+    border-radius: 50%;
+    border: clamp(4px, 1vw, 6px) solid #222;
+    background: var(--dotRed);
+    position:relative;
+    box-shadow: 0 8px 14px rgba(0,0,0,.10);
+    overflow:hidden;
+    flex:0 0 auto;
+  }
+  .dot.blue{ background: var(--dotBlue); }
+  .dot::after{
+    content:"";
+    position:absolute;
+    inset: clamp(8px, 1.8vw, 10px);
+    background: radial-gradient(#fff 18%, transparent 19%) 0 0/18px 18px;
+    opacity:.9;
+    border-radius:50%;
+  }
+
+  .time{
+    margin-top: 8px;
+    font-size: 20px;
+    font-weight: 900;
+    opacity: .55;
+  }
+
+  audio{ display:none; }
+
+/* ✅ 도트 이동(좌/우/위/아래 반복) */
+#dotMover{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin-top:6px;
+  margin-bottom:10px;
+  height:110px;           /* 가사 위 공간 확보 */
+  pointer-events:none;
+}
+#dotMover.dance{
+  animation:danceMove 2.4s infinite linear;
+}
+@keyframes danceMove{
+  0%   { transform:translate(0,0); }
+  25%  { transform:translate(-18px,0); }
+  50%  { transform:translate(18px,0); }
+  75%  { transform:translate(0,-16px); }
+  100% { transform:translate(0,16px); }
+}
+
+/* 도트 영역은 스케일만(애니메이션과 충돌 방지) */
+#dotArea{
+  transform:scale(1);
+  transform-origin:center top;
+}
+
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="controls">
+    <button id="playBtn" class="btn">▶ 재생</button>
+    <button id="restartBtn" class="btn">↻ 처음부터</button>
+  </div>
+
+  <div class="card withBg" id="card">
+    <div class="logo">반디셈</div>
+
+    <div class="panel show" id="panel">
+  <!-- 수식(도트 모드에서 숨김) -->
+  <div id="equationWrap" style="display:none;">
+    <div id="equation"></div>
+  </div>
+
+  <!-- ✅ 도트(가사 위에 항상 표시 가능) -->
+  <div id="dotMover" class="">
+    <div id="dotArea">
+      <div class="dotRow" id="rowTop"></div>
+      <div class="dotRow" id="rowBottom"></div>
+    </div>
+  </div>
+
+  <!-- 가사/표 -->
+  <div id="textBlock"></div>
+
+  <div class="time" id="timeLabel">현재시간: 0.00초 / 1회차</div>
+</div>
+
+
+    <audio id="audio" preload="auto" src="song.mp3" playsinline></audio>
+  </div>
+</div>
+
+<script>
+(() => {
+  const audio = document.getElementById('audio');
+  const playBtn = document.getElementById('playBtn');
+  const restartBtn = document.getElementById('restartBtn');
+
+  const panel = document.getElementById('panel');
+  const textBlock = document.getElementById('textBlock');
+    const equationEl = document.getElementById('equation');
+  const equationWrap = document.getElementById('equationWrap');
+  const timeLabel = document.getElementById('timeLabel');
+
+  const dotMover = document.getElementById('dotMover');
+  const dotArea = document.getElementById('dotArea');
+  const rowTop = document.getElementById('rowTop');
+  const rowBottom = document.getElementById('rowBottom');
+  const card = document.getElementById('card');
+
+  // ✅ 반복 시작 시간(요청): 40.20초부터 "처음 화면" 반복
+  const CYCLE_STARTS = [0, 40.00];
+
+  // ✅ 11초에 표 화면 시작(요청)
+  const INTRO_END = 11.00;   // 0 ~ 11  : "10. 10 만들자..."
+  const GRID_END  = 20.00;   // 11 ~ 20 : 표(9.1 8.2 7.3 10 ...)
+  const FUN_END   = 23.98;   // 20 ~ 23.98 : "10의 보수 재미있다"   // 20 ~ 24 : "10의 보수 재미있다"
+
+  // 표(세로열 색) + 10 포함(요청)
+  function gridHTML(){
+    return `
+      <div class="gridWrap">
+        <div class="gridRow">
+          <span class="colG">9.1</span><span class="colY">8.2</span><span class="colB">7.3</span><span class="col10">10</span>
+        </div>
+        <div class="gridRow">
+          <span class="colG">6.4</span><span class="colY">5.5</span><span class="colB">4.6</span><span class="col10">10</span>
+        </div>
+        <div class="gridRow">
+          <span class="colG">3.7</span><span class="colY">2.8</span><span class="colB">1.9</span><span class="col10">10</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // 도트(앞 a개 빨강, 뒤 b개 파랑) + 위5/아래5
+function renderDots(a, b){
+  rowTop.innerHTML = "";
+  rowBottom.innerHTML = "";
+
+  for(let i=0;i<10;i++){
+    const d = document.createElement('div');
+    d.className = "dot" + (i < a ? "" : " blue");
+    if(i < 5) rowTop.appendChild(d);
+    else rowBottom.appendChild(d);
+  }
+  fitDots();
+}
+
+function renderEquation(a,b){
+  equationEl.innerHTML =
+    `<span class="ten">10=</span><span class="a">${a}</span><span class="ten">+</span><span class="b">${b}</span>`;
+}
+
+  // 작은 폰에서도 도트 줄이기(가로 잘림 방지)
+  function fitDots(){
+    dotArea.style.transform = "scale(1)";
+    const maxW = card.getBoundingClientRect().width - 28;
+    const needW = dotArea.scrollWidth;
+    if(needW > maxW){
+      const s = Math.max(0.72, Math.min(1, maxW / needW));
+      dotArea.style.transform = `scale(${s})`;
+    }
+  }
+  window.addEventListener('resize', fitDots);
+
+  // ✅ 도트 타이밍(1회차 기준, 사용자가 준 값 반영)
+  // 4.6=32.90 / 3.7=35.37 / 2.8=36.09 / 1.9=37.97
+  const eqCuesAbs = [
+    // ===== 1회차(원본 유지 + 요청 시간 반영) =====
+    { at: 24.00, a: 9, b: 1 },
+    { at: 26.25, a: 8, b: 2 },
+    { at: 28.50, a: 7, b: 3 },
+    { at: 30.27, a: 6, b: 4 }, // ✅ 요청
+    { at: 31.90, a: 5, b: 5 },
+    { at: 32.90, a: 4, b: 6 },
+    { at: 35.15, a: 3, b: 7 }, // ✅ 요청
+    { at: 36.09, a: 2, b: 8 },
+    { at: 37.97, a: 1, b: 9 },
+
+    // ===== 2회차(요청 시간) =====
+    { at: 64.13, a: 9, b: 1 },
+    { at: 66.03, a: 8, b: 2 },
+    { at: 67.60, a: 7, b: 3 },
+    { at: 69.24, a: 6, b: 4 },
+    { at: 70.83, a: 5, b: 5 },
+    { at: 72.44, a: 4, b: 6 },
+    { at: 74.07, a: 3, b: 7 },
+    { at: 75.68, a: 2, b: 8 },
+    { at: 77.34, a: 1, b: 9 }
+  ];
+
+  function getCycleStart(t){
+    let cs = CYCLE_STARTS[0];
+    for(const s of CYCLE_STARTS){
+      if(t >= s) cs = s;
+    }
+    return cs;
+  }
+
+  function pickEqAbs(t){
+    for(let i=eqCuesAbs.length-1; i>=0; i--){
+      if(t >= eqCuesAbs[i].at) return eqCuesAbs[i];
+    }
+    return null;
+  }
+
+
+  
+let lastMode = "";
+function setMode(mode){
+  if(mode === lastMode) return;
+  lastMode = mode;
+
+  // 배경(사진) 적용: 인트로/표/마무리 화면
+  const bgModes = new Set(['intro','grid','fun','textDots']);
+  card.classList.toggle('withBg', bgModes.has(mode));
+
+  panel.classList.remove('show');
+  setTimeout(()=>panel.classList.add('show'), 20);
+
+  // 모드별 표시
+  if(mode === "eq"){
+    equationWrap.style.display = "block";
+    textBlock.style.display = "none";
+    dotMover.classList.remove('dance'); // 식 구간은 이동 X (필요하면 여기서 켤 수 있음)
+  }else if(mode === "textDots"){
+    equationWrap.style.display = "none";
+    textBlock.style.display = "block";
+    dotMover.classList.add('dance');    // ✅ 0~23.98 도트 이동
+  }else{
+    equationWrap.style.display = "none";
+    textBlock.style.display = "block";
+    dotMover.classList.remove('dance');
+  }
+}
+
+
+  function update(){
+    const t = audio.currentTime || 0;
+    const cycleStart = getCycleStart(t);
+    const localT = t - cycleStart;
+
+    // 회차(반복) 표시: cycleStart가 어떤 구간인지로 판단
+    const round = CYCLE_STARTS.indexOf(cycleStart) + 1;
+    timeLabel.textContent = `현재시간: ${t.toFixed(2)}초 / ${round}회차`;
+    // 기존 1~2회차 타임라인
+
+if(localT < INTRO_END){
+  setMode("textDots");
+  textBlock.textContent = "10. 10 만들자\n10을 만들어보자";
+  renderDots(5,5);
+  return;
+}
+
+if(localT < GRID_END){
+  setMode("textDots");
+  textBlock.innerHTML = gridHTML();
+  renderDots(5,5);
+  return;
+}
+
+if(localT < FUN_END){
+  setMode("textDots");
+  textBlock.textContent = "10의 보수 재미있다";
+  renderDots(5,5);
+  return;
+}
+
+    const cue = pickEqAbs(t);
+    if(cue){
+      setMode("eq");
+      renderEquation(cue.a, cue.b);
+      renderDots(cue.a, cue.b);
+      return;
+    }
+
+    setMode("text");
+    textBlock.innerHTML = gridHTML();
+  }
+
+  function setPlayUI(){
+    playBtn.textContent = audio.paused ? "▶ 재생" : "⏸ 일시정지";
+  }
+
+  playBtn.addEventListener('click', async () => {
+    try{
+      if(audio.paused){
+        await audio.play();
+      }else{
+        audio.pause();
+      }
+    }catch(e){
+      alert("재생이 막혔어요.\n한 번 더 '재생'을 눌러주세요.");
+    }
+    setPlayUI();
+  });
+
+  restartBtn.addEventListener('click', async () => {
+    audio.currentTime = 0;
+    try{ await audio.play(); }catch(e){}
+    setPlayUI();
+    update();
+  });
+
+  audio.addEventListener('play', () => setPlayUI());
+  audio.addEventListener('pause', () => setPlayUI());
+  audio.addEventListener('timeupdate', update);
+  audio.addEventListener('loadedmetadata', () => { update(); fitDots(); });
+
+  setPlayUI();
+  update();
+  fitDots();
+})();</script>
+</body>
+</html>
